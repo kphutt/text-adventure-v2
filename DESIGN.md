@@ -29,6 +29,7 @@ These are the concrete features the map generation system needs to implement.
 *   **FG-2.2**: The system shall place a "locked door" on the guaranteed solvable path.
 *   **FG-2.3**: The system shall place a "key" item in a room somewhere in the world.
 *   **FG-2.4**: The system must validate that the `key`'s location is accessible to the player *without* having to pass through the `locked_door`. The key cannot be behind the door it unlocks.
+*   **FG-2.5**: The system shall hide the `key` in a dark room and place a `torch` where the player can reach and see it without the `key` or a light.
 
 ### FG-3: Content Population
 *   **FG-3.1**: The system shall randomly place non-essential items (e.g., the "sword") in various rooms.

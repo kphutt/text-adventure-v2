@@ -30,3 +30,23 @@ func TestGenerate_ConfigValidation(t *testing.T) {
 		t.Fatal("Generate() should have failed with an impossible config, but it did not.")
 	}
 }
+
+// TestGenerate_TooFewRoomsForItems used to spin forever looking for an empty room.
+func TestGenerate_TooFewRoomsForItems(t *testing.T) {
+	config := DefaultConfig()
+	config.NumberOfRooms = 5
+	config.ExtraItems = []string{"sword", "shield", "spoon"}
+	if _, err := Generate(config); err == nil {
+		t.Fatal("Generate() should fail when there are more items than empty rooms")
+	}
+}
+
+// TestGenerate_PathTooShortForDarkRoom checks that a short path is an error, not a panic.
+func TestGenerate_PathTooShortForDarkRoom(t *testing.T) {
+	config := DefaultConfig()
+	config.NumberOfRooms = 3
+	config.MinPathToTreasure = 2
+	if _, err := Generate(config); err == nil {
+		t.Fatal("Generate() should fail when no room lies between the start and the locked door")
+	}
+}

@@ -8,7 +8,7 @@ This document outlines the future direction for the Go Text Adventure Game, incl
 
 This list focuses on adding new gameplay mechanics and content to make the game more interactive and engaging.
 
-1.  **Simple Item Usage / Puzzles**
+1.  ~~**Simple Item Usage / Puzzles**~~ ✅
     *   **Size**: Extra Small
     *   **Goal**: Allow items to be `use`d for more than just unlocking doors (e.g., `use torch` in a dark room). This adds a new layer of problem-solving.
 

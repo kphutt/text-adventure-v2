@@ -57,7 +57,7 @@ func (g *Game) HandleCommand(command string) (string, bool) {
 	case "quit", "q":
 		return "Goodbye!", true
 	case "help", "h":
-		return "Instant Commands: w,a,s,d (move), e (take), i (inventory), u (unlock), l (look), q (quit)\nTyped Commands: go [dir], take [item], drop [item], unlock, score, help, quit", false
+		return "Instant Commands: w,a,s,d (move), e (take), i (inventory), u (use), l (look), q (quit)\nTyped Commands: go [dir], take [item], drop [item], use [item], unlock, score, help, quit", false
 	case "look", "l":
 		return g.Look(), false
 	case "inventory", "i":
@@ -73,14 +73,24 @@ func (g *Game) HandleCommand(command string) (string, bool) {
 	case "take":
 		msg, success = g.Take(noun)
 	case "e":
-		if len(g.Player.Location.Items) > 0 {
-			msg, success = g.Take(g.Player.Location.Items[0].Name)
+		if items := g.VisibleItems(); len(items) > 0 {
+			msg, success = g.Take(items[0].Name)
+		} else if g.Player.Location.Dark {
+			msg, success = tooDarkMsg, false
 		} else {
 			msg, success = "There is nothing to take.", false
 		}
 	case "drop":
 		msg, success = g.Drop(noun)
-	case "unlock", "u":
+	case "use":
+		msg, success, shouldExit = g.Use(noun)
+	case "u":
+		if g.Player.Location.Dark {
+			msg, success, shouldExit = g.Use("torch")
+		} else {
+			msg, success, shouldExit = g.Unlock()
+		}
+	case "unlock":
 		msg, success, shouldExit = g.Unlock()
 	default:
 		msg, success = "I don't understand that command.", false
@@ -102,10 +112,14 @@ func (g *Game) Score() int {
 // Look returns the description of the player's current location.
 func (g *Game) Look() string {
 	var b strings.Builder
-	b.WriteString(g.Player.Location.Description + "\n")
-	if len(g.Player.Location.Items) > 0 {
+	if g.Player.Location.Dark {
+		b.WriteString("It is pitch dark. You can feel your way to the exits,\nbut you need a light to see what is here.\n")
+	} else {
+		b.WriteString(g.Player.Location.Description + "\n")
+	}
+	if items := g.VisibleItems(); len(items) > 0 {
 		b.WriteString("You see the following items:\n")
-		for _, item := range g.Player.Location.Items {
+		for _, item := range items {
 			fmt.Fprintf(&b, "- %s\n", item.Name)
 		}
 	}
@@ -149,6 +163,9 @@ func (g *Game) Move(direction string) (string, bool) {
 
 // Take picks up an item from the current room.
 func (g *Game) Take(itemName string) (string, bool) {
+	if g.Player.Location.Dark {
+		return tooDarkMsg, false
+	}
 	if itemName == "" {
 		if len(g.Player.Location.Items) == 1 {
 			itemName = g.Player.Location.Items[0].Name
@@ -171,6 +188,10 @@ func (g *Game) Take(itemName string) (string, bool) {
 func (g *Game) Drop(itemName string) (string, bool) {
 	if itemName == "" {
 		return "What do you want to drop?", false
+	}
+	// Without this, a player could drop the torch in the dark and never find it again.
+	if g.Player.Location.Dark {
+		return "Drop something in the dark and you might never find it again.", false
 	}
 
 	for i, item := range g.Player.Inventory {

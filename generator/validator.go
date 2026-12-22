@@ -8,11 +8,14 @@ import (
 
 // validateWorld ensures that the generated world is solvable.
 func validateWorld(startRoom *world.Room, allRooms map[string]*world.Room) error {
-	var keyRoom, treasureRoom *world.Room
+	var keyRoom, torchRoom, treasureRoom *world.Room
 	for _, room := range allRooms {
 		for _, item := range room.Items {
 			if item.Name == "key" {
 				keyRoom = room
+			}
+			if item.Name == "torch" {
+				torchRoom = room
 			}
 			if item.Name == "treasure" {
 				treasureRoom = room
@@ -44,6 +47,19 @@ func validateWorld(startRoom *world.Room, allRooms map[string]*world.Room) error
 	_, err = validatorBfs(startRoom, treasureRoom, false)
 	if err == nil {
 		return errors.New("validator: a path to treasure exists without needing the key")
+	}
+
+	// Test 4: If the key is in the dark, can you get a torch first without needing the key or a light?
+	if keyRoom.Dark {
+		if torchRoom == nil {
+			return errors.New("validator: the key is in a dark room and there is no torch")
+		}
+		if torchRoom.Dark {
+			return errors.New("validator: the torch is in a dark room, where it cannot be found")
+		}
+		if _, err = validatorBfs(startRoom, torchRoom, false); err != nil {
+			return errors.New("validator: could not find a path from start to torch")
+		}
 	}
 
 	return nil

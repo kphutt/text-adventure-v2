@@ -22,19 +22,20 @@ A simple, terminal-based text adventure game written in Go, now featuring proced
     *   `w`, `a`, `s`, `d`: Move north, west, south, and east.
     *   `e`: Take the first available item in the room.
     *   `i`: View your inventory.
-    *   `u`: Attempt to unlock a door.
+    *   `u`: Use what you carry: light a dark room with the torch, or unlock a door with the key.
     *   `l`: Look around the current room.
     *   `q`: Quit the game.
-3.  **Typed Commands (Enter key needed):**
+3.  **Typed Commands (Enter key needed):** press Space first if the command starts with one of the instant keys above.
     *   `go [direction]`: Move in a specific direction (e.g., `go north`).
     *   `take [item name]`: Pick up a specific item from the room.
     *   `drop [item name]`: Drop an item from your inventory.
+    *   `use [item name]`: Use something you are carrying (e.g., `use torch` in a dark room).
     *   `help`: Display the list of available commands.
     *   `quit`: Quit the game.
 
 ## The Goal
 
-The goal of the game is to find the key, unlock the door, and reach the treasure room!
+The goal of the game is to find the key, unlock the door, and reach the treasure room! The key lies in a room too dark to search, marked `?` on the map once you have been there, so look for a torch too.
 
 Good luck, adventurer!
 
@@ -48,6 +49,7 @@ Every generated world is validated before the game starts. The generator runs BF
 
 - **Solvability** — the key is reachable from the start room
 - **Key-before-lock ordering** — the key is always placed before the locked door on the critical path (`generator/puzzler.go`)
+- **Torch before dark** — the torch is reachable without the key, and never lies in a dark room
 - **Treasure is locked** — the treasure room is unreachable without first obtaining the key
 - **Connected traversal** — all rooms on the critical path are reachable via BFS
 

@@ -318,3 +318,45 @@ func TestValidatorBfs_MultiHopPath(t *testing.T) {
 		t.Errorf("Expected path of length 4, got %d", len(path))
 	}
 }
+
+// --- dark room tests ---
+
+func TestValidateWorld_DarkKeyRoomNeedsReachableTorch(t *testing.T) {
+	torch := &world.Item{Name: "torch"}
+	tests := []struct {
+		name  string
+		place func(start, treasure *world.Room)
+		ok    bool
+	}{
+		{"no torch", func(start, treasure *world.Room) {}, false},
+		{"torch behind the locked door", func(start, treasure *world.Room) { treasure.Items = append(treasure.Items, torch) }, false},
+		{"torch in the dark", func(start, treasure *world.Room) { start.Items = append(start.Items, torch) }, false},
+		{"torch in a lit room", func(start, treasure *world.Room) {
+			lit := &world.Room{Name: "Lit", Items: []*world.Item{torch}, Exits: map[string]*world.Exit{}}
+			start.Exits["north"] = &world.Exit{Room: lit}
+		}, true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			start, allRooms := buildValidWorld()
+			var treasure *world.Room
+			for _, room := range allRooms {
+				for _, item := range room.Items {
+					if item.Name == "key" {
+						room.Dark = true
+					}
+					if item.Name == "treasure" {
+						treasure = room
+					}
+				}
+			}
+			tt.place(start, treasure)
+			for _, exit := range start.Exits {
+				allRooms[exit.Room.Name] = exit.Room
+			}
+			if err := validateWorld(start, allRooms); (err == nil) != tt.ok {
+				t.Errorf("got error %v, want ok=%v", err, tt.ok)
+			}
+		})
+	}
+}
