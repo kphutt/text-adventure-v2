@@ -33,6 +33,7 @@ These are the concrete features the map generation system needs to implement.
 ### FG-3: Content Population
 *   **FG-3.1**: The system shall randomly place non-essential items (e.g., the "sword") in various rooms.
 *   **FG-3.2**: The system shall assign thematic and varied descriptions to each room from a pre-defined library to ensure the world feels alive and not repetitive.
+*   **FG-3.3**: The system shall place one character the player can `talk` to in a room that holds no item. Their clues help, but winning never depends on them.
 
 ### FG-4: Player Experience Support
 *   **FG-4.1**: The map visualization (`GetMapString`) must correctly render the procedurally generated layout.

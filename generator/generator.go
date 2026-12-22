@@ -65,6 +65,8 @@ func Generate(config Config) (*world.Room, error) {
 			continue // This can fail if the map is too simple, so we retry
 		}
 
+		placeNPC(startRoom, allRooms)
+
 		// Step 3: Validate that the world is solvable.
 		err = validateWorld(startRoom, allRooms)
 		if err != nil {
