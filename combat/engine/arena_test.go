@@ -40,6 +40,25 @@ func TestArena_JumpFromTopPlatformStaysInside(t *testing.T) {
 	}
 }
 
+// A jump works on the very first tick, before the player lands, and rises higher than any other.
+func TestArena_FirstTickJumpStaysInside(t *testing.T) {
+	for name, input := range map[string]InputState{
+		"left":  {Left: true, JumpHeld: true},
+		"right": {Right: true, JumpHeld: true},
+	} {
+		t.Run(name, func(t *testing.T) {
+			e := NewEngine()
+			first := input
+			first.JumpPress = true
+			e.Tick(first)
+			if e.Player.VelY >= 0 {
+				t.Fatal("the first-tick jump didn't happen")
+			}
+			playUntilLanding(t, e, input)
+		})
+	}
+}
+
 // A jump from the floor beside a wall goes straight up and lands on the same spot.
 func TestArena_FloorJumpBesideWall(t *testing.T) {
 	for name, c := range map[string]struct {
