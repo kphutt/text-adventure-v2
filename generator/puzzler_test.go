@@ -154,3 +154,32 @@ func TestFindLongestPath_BranchedMap(t *testing.T) {
 		t.Errorf("Expected longest path of length 5 (A to F), got %d", len(path))
 	}
 }
+
+// --- placePuzzles tests ---
+
+// TestPlacePuzzles_FourRoomPath covers the shortest path that fits the puzzle: start, dark key
+// room, locked door, treasure. The torch takes the only free room, so there are no extra items.
+func TestPlacePuzzles_FourRoomPath(t *testing.T) {
+	start, allRooms := buildLinearRooms(4) // A--B--C--D
+
+	if err := placePuzzles(Config{MinPathToTreasure: 4}, start, allRooms); err != nil {
+		t.Fatalf("a four-room path should fit the puzzle, got error: %v", err)
+	}
+
+	want := map[string]string{"A": "", "B": "key", "C": "torch", "D": "treasure"}
+	for name, item := range want {
+		got := ""
+		for _, i := range allRooms[name].Items {
+			got += i.Name
+		}
+		if got != item {
+			t.Errorf("room %s should hold %q, got %q", name, item, got)
+		}
+	}
+	if !allRooms["B"].Dark {
+		t.Error("the key room should be dark")
+	}
+	if !allRooms["C"].Exits["east"].Locked {
+		t.Error("the door to the treasure room should be locked")
+	}
+}
