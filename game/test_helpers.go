@@ -100,6 +100,16 @@ func createLayoutWithLock() *Game {
 	}
 }
 
+// createLayoutWithDarkRoom creates a world for testing the torch.
+// Layout: Room A (has "torch") <--> Room B (starts here) <--> Room C (dark, has "key")
+func createLayoutWithDarkRoom() *Game {
+	g := createSimpleLayout()
+	g.AllRooms["Room A"].Items = []*world.Item{{Name: "torch", Description: "A test torch."}}
+	g.AllRooms["Room C"].Items = []*world.Item{{Name: "key", Description: "A test key."}}
+	g.AllRooms["Room C"].Dark = true
+	return g
+}
+
 // createLayoutWithWinCondition creates a world for testing the win condition.
 // Layout: Room A (has "key") <--> Room B (starts here) <--> [LOCKED] <--> Treasure Room
 func createLayoutWithWinCondition() *Game {

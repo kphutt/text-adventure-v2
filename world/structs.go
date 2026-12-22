@@ -19,6 +19,7 @@ type Room struct {
 	Exits       map[string]*Exit
 	Items       []*Item
 	X, Y        int
+	Dark        bool // hides the description and items until a torch is used here
 }
 
 // Player represents the user in the game.

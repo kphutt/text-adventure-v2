@@ -2,11 +2,13 @@ package generator
 
 import (
 	"errors"
+	"fmt"
 	"math/rand"
 	"text-adventure-v2/world"
 )
 
-// placePuzzles finds a path for the main puzzle and places the key and locked door.
+// placePuzzles finds a path for the main puzzle and places the locked door, the key in a dark room
+// and the torch that lights it.
 func placePuzzles(config Config, startRoom *world.Room, allRooms map[string]*world.Room) error {
 	// Find the longest path to a dead end to be the treasure room.
 	path, err := findLongestPath(startRoom, allRooms)
@@ -26,6 +28,9 @@ func placePuzzles(config Config, startRoom *world.Room, allRooms map[string]*wor
 
 	// Place the locked door right before the treasure room.
 	doorIndex := len(path) - 2
+	if doorIndex < 2 {
+		return errors.New("path is too short to fit a dark room between the start and the locked door")
+	}
 	doorRoom := path[doorIndex]
 	nextRoomInPath := path[doorIndex+1]
 	for _, exit := range doorRoom.Exits {
@@ -35,31 +40,39 @@ func placePuzzles(config Config, startRoom *world.Room, allRooms map[string]*wor
 		}
 	}
 
-	// Place the key somewhere on the path before the locked door.
-	keyIndex := rand.Intn(doorIndex)
-	keyRoom := path[keyIndex]
+	// Hide the key in a dark room on the path, after the start room and before the locked door.
+	keyRoom := path[1+rand.Intn(doorIndex-1)]
 	keyRoom.Items = append(keyRoom.Items, &world.Item{Name: "key", Description: "A small, rusty key."})
+	keyRoom.Dark = true
+
+	// The torch cannot land in the dark room or behind the locked door: both already hold an item.
+	if err := placeInEmptyRoom(&world.Item{Name: "torch", Description: "A dry torch, ready to light."}, startRoom, allRooms); err != nil {
+		return err
+	}
 
 	// Place extra items
 	for _, itemName := range config.ExtraItems {
-		for {
-			var randomRoom *world.Room
-			// Find a random room
-			for _, r := range allRooms {
-				randomRoom = r
-				if rand.Float32() < 0.5 { // Add some randomness to room selection
-					break
-				}
-			}
-
-			// Don't place items in the start room or rooms that already have items.
-			if randomRoom != startRoom && len(randomRoom.Items) == 0 {
-				randomRoom.Items = append(randomRoom.Items, &world.Item{Name: itemName, Description: "An extra item."})
-				break
-			}
+		if err := placeInEmptyRoom(&world.Item{Name: itemName, Description: "An extra item."}, startRoom, allRooms); err != nil {
+			return err
 		}
 	}
 
+	return nil
+}
+
+// placeInEmptyRoom puts an item in a random room that holds nothing yet, never the start room.
+func placeInEmptyRoom(item *world.Item, startRoom *world.Room, allRooms map[string]*world.Room) error {
+	var empty []*world.Room
+	for _, room := range allRooms {
+		if room != startRoom && len(room.Items) == 0 {
+			empty = append(empty, room)
+		}
+	}
+	if len(empty) == 0 {
+		return fmt.Errorf("no empty room left for the %s", item.Name)
+	}
+	room := empty[rand.Intn(len(empty))]
+	room.Items = append(room.Items, item)
 	return nil
 }
 

@@ -27,7 +27,7 @@ var (
 	winStyle  = lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color("10")).Border(lipgloss.DoubleBorder()).Padding(1, 3).BorderForeground(lipgloss.Color("11")) // green + gold border
 )
 
-const helpText = "w,a,s,d: move | e: take | u: unlock | i: inventory | h: help | q: quit"
+const helpText = "wasd: move | e: take | u: use | i: items | h: help | q: quit | space: type"
 const maxLogLines = 5
 
 type model struct {
@@ -158,7 +158,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 }
 
 func (m model) highlightItems(s string) string {
-	for _, item := range m.game.Player.Location.Items {
+	for _, item := range m.game.VisibleItems() {
 		s = strings.ReplaceAll(s, item.Name, itemStyle.Render(item.Name))
 	}
 	for _, item := range m.game.Player.Inventory {

@@ -1,6 +1,7 @@
 package renderer
 
 import (
+	"strings"
 	"testing"
 	"text-adventure-v2/world"
 )
@@ -306,5 +307,24 @@ func TestRenderHUD_ZeroScore(t *testing.T) {
 
 	if actual != expected {
 		t.Errorf("RenderHUD_ZeroScore failed.\nExpected:\n%s\nGot:\n%s", expected, actual)
+	}
+}
+
+func TestRenderMap_DarkRoomMarker(t *testing.T) {
+	a := &world.Room{Name: "A", Exits: make(map[string]*world.Exit)}
+	b := &world.Room{Name: "B", Exits: make(map[string]*world.Exit), X: 1, Dark: true}
+	link(a, "east", b, "west", false)
+	view := MapView{AllRooms: map[string]*world.Room{"A": a, "B": b}, PlayerLocation: a, VisitedRooms: map[string]bool{"A": true}}
+
+	if strings.Contains(RenderMap(view), "?") {
+		t.Error("a dark room should stay unmarked until the player has been there")
+	}
+	view.VisitedRooms["B"] = true
+	if !strings.Contains(RenderMap(view), "│ @ ├───────┤ ? │") {
+		t.Errorf("a visited dark room should show '?', got:\n%s", RenderMap(view))
+	}
+	b.Dark = false
+	if !strings.Contains(RenderMap(view), "│ @ ├───────┤ . │") {
+		t.Errorf("a lit room should show '.', got:\n%s", RenderMap(view))
 	}
 }

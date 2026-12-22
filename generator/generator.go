@@ -35,7 +35,7 @@ func DefaultConfig() Config {
 		RoomDescPool: []string{
 			"You are in a small, damp room. A faint dripping sound echoes from a dark corner.",
 			"The air is thick with the smell of old books and decaying paper. Shelves line the walls.",
-			"A single torch flickers, casting long, dancing shadows across the cold stone floor.",
+			"A brazier burns low, casting long, dancing shadows across the cold stone floor.",
 			"The ground is uneven and slick with moisture. Strange fungi glow with a soft, eerie light.",
 			"You can feel a cold breeze, though you can't identify its source.",
 			"This room is surprisingly ornate, with faded tapestries hanging on the walls.",

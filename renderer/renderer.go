@@ -47,6 +47,8 @@ func RenderMap(view MapView) string {
 		interior := ' '
 		if room == view.PlayerLocation {
 			interior = '@'
+		} else if view.VisitedRooms[room.Name] && room.Dark {
+			interior = '?'
 		} else if view.VisitedRooms[room.Name] {
 			interior = '.'
 		}
