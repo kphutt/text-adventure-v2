@@ -10,6 +10,10 @@ go test ./...        # run all tests
 go run .             # play the game (interactive TUI, needs a real terminal)
 ```
 
+`gofmt`, `go vet ./...` and `go test ./...` must pass. They run locally through pre-commit
+(`pre-commit install --hook-type pre-commit --hook-type pre-push`, once per clone) and on every
+pull request through `.github/workflows/ci.yml`. Change a check in both places.
+
 ## Architecture
 - `game/` — core game logic (HandleCommand, Move, Take, Drop, Unlock, Score). Pure logic, no UI.
 - `renderer/` — box-drawing map and HUD rendering. Pure functions: `RenderMap(MapView)`, `RenderHUD(MapView)` return strings.

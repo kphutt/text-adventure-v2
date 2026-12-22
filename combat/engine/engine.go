@@ -27,20 +27,20 @@ func (e *Engine) init() {
 		JumpBufferTimer: JumpBufferTime, // prevent false first-frame trigger
 	}
 	e.Enemy = Enemy{
-		Pos:   Rect{120, 0, EnemyWidth, EnemyHeight},
-		HP:    EnemyHP,
-		MaxHP: EnemyHP,
+		Pos:    Rect{120, 0, EnemyWidth, EnemyHeight},
+		HP:     EnemyHP,
+		MaxHP:  EnemyHP,
 		Facing: DirLeft,
-		Alive: true,
+		Alive:  true,
 	}
 	e.Platforms = []Platform{
-		{Rect{0, 112, 160, 8}},    // Floor
-		{Rect{0, 0, 4, 120}},      // Left wall
-		{Rect{156, 0, 4, 120}},    // Right wall
-		{Rect{20, 84, 36, 6}},     // Platform 1
-		{Rect{62, 64, 36, 6}},     // Platform 2
-		{Rect{104, 84, 36, 6}},    // Platform 3
-		{Rect{70, 44, 20, 6}},     // Platform 4
+		{Rect{0, 112, 160, 8}}, // Floor
+		{Rect{0, 0, 4, 120}},   // Left wall
+		{Rect{156, 0, 4, 120}}, // Right wall
+		{Rect{20, 84, 36, 6}},  // Platform 1
+		{Rect{62, 64, 36, 6}},  // Platform 2
+		{Rect{104, 84, 36, 6}}, // Platform 3
+		{Rect{70, 44, 20, 6}},  // Platform 4
 	}
 	e.Result = ResultNone
 	e.TickCount = 0
