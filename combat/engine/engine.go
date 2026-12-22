@@ -35,8 +35,8 @@ func (e *Engine) init() {
 	}
 	e.Platforms = []Platform{
 		{Rect{0, 112, 160, 8}},    // Floor
-		{Rect{0, 0, 4, 120}},      // Left wall
-		{Rect{156, 0, 4, 120}},    // Right wall
+		{Rect{0, -120, 4, 240}},   // Left wall, too tall to jump over
+		{Rect{156, -120, 4, 240}}, // Right wall, same height
 		{Rect{20, 84, 36, 6}},     // Platform 1
 		{Rect{62, 64, 36, 6}},     // Platform 2
 		{Rect{104, 84, 36, 6}},    // Platform 3

@@ -306,8 +306,8 @@ func processAttack(p *Player, e *Enemy)
 | Platform | X | Y | W | H |
 |----------|---|---|---|---|
 | Floor | 0 | 112 | 160 | 8 |
-| Left wall | 0 | 0 | 4 | 120 |
-| Right wall | 156 | 0 | 4 | 120 |
+| Left wall | 0 | -120 | 4 | 240 |
+| Right wall | 156 | -120 | 4 | 240 |
 | Platform 1 | 20 | 84 | 36 | 6 |
 | Platform 2 | 62 | 64 | 36 | 6 |
 | Platform 3 | 104 | 84 | 36 | 6 |
