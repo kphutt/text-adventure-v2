@@ -9,8 +9,9 @@
 #
 # Where checks run, and why this repo has these: ai-toolkit/docs/where-checks-run.md
 
-# This repo has no test or lint suite to mirror, so the secret scan is the whole local gate --
-# which is also all the previous shared hook provided. Add hooks here if the repo gains a suite.
+# The Go checks are the same three commands .github/workflows/ci.yml runs. gofmt runs at commit
+# and rewrites the file, which fails the commit so you can look at the change and add it. go vet
+# and the tests cover the whole module, so they run at push.
 
 repos:
   - repo: https://github.com/gitleaks/gitleaks
@@ -18,3 +19,27 @@ repos:
     hooks:
       - id: gitleaks
         stages: [pre-commit]
+
+  # `language: system` uses the Go you already need to build the game.
+  - repo: local
+    hooks:
+      - id: gofmt
+        name: gofmt
+        entry: gofmt -l -w
+        language: system
+        types: [go]
+        stages: [pre-commit]
+      - id: go-vet
+        name: go vet
+        entry: go vet ./...
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
+      - id: go-test
+        name: go test
+        entry: go test ./...
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]

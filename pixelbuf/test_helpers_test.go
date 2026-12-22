@@ -5,4 +5,3 @@ func solidBuffer(w, h int, c Color) *Buffer {
 	buf.Clear(c)
 	return buf
 }
-

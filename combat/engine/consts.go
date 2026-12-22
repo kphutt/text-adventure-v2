@@ -4,7 +4,7 @@ package engine
 type PlayerState int
 
 const (
-	StateIdle   PlayerState = iota
+	StateIdle PlayerState = iota
 	StateRun
 	StateJump
 	StateFall
@@ -24,7 +24,7 @@ const (
 type Result int
 
 const (
-	ResultNone       Result = iota
+	ResultNone Result = iota
 	ResultPlayerWin
 	ResultPlayerDead
 )
