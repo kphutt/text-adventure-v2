@@ -15,7 +15,7 @@ Open work for text-adventure-v2. Closed work is in [text-adventure-v2-archive.md
 
 **Background:** `DESIGN.md` holds the requirements for the dungeon generator. `ROADMAP.md` holds the plan and ideas, and `docs/design/combat/` holds the combat plan, split into phases and rocks (a rock is an independent expansion after phase 5).
 
-Next ID: TAV-34
+Next ID: TAV-35
 
 ## Needs the maintainer
 
@@ -42,6 +42,7 @@ Next ID: TAV-34
 
 | # | Item | Who | Description | Next step | Done when |
 |---|---|---|---|---|---|
+| TAV-34 | Pin two untested lines in PR #14's puzzle placement | agent | A trial mutation run on PR #14 changed 13 lines it adds, and 2 changes passed every test, both in `generator/puzzler.go`: the short-path check at line 31 and the key-room pick at line 44. Without tests that pin them, a key could land in the start room, or a path of four rooms could be refused, and every test would still pass. | Add tests on PR #14's branch before it merges: one for a path of exactly four rooms, one that the key sits after the start room and before the locked door; update the branch if it conflicts with `main` | `go test ./generator` passes and changing `1+` or `< 2` on those lines makes it fail |
 | TAV-12 | Numbered dungeons and play again | agent | `go run . --seed 1234` builds the same dungeon every time, the win screen shows the number and the turn count, and `r` starts a new one. Today the generator draws from the global random source and loops over Go maps, so a seed alone would not give the same world. | Start once PRs #14 and #15 have merged, since all three edit `generator/generator.go` and `main.go`; fix the map loops in `generator/builder.go` and `generator/puzzler.go` first | `go test ./generator -run TestSameSeedSameWorld` passes; it does not exist today |
 | TAV-13 | Test that a dungeon builds in under one second | agent | The design says building a dungeon takes under one second (NF-2.1) and no test checks it. The test builds many dungeons and fails on any that take a second or more. | Add the test beside the other tests in `generator/` | `go test ./generator -run TestDungeonBuildUnderOneSecond` passes; it does not exist today |
 | TAV-14 | Play the combat prototype and record whether it is fun | maintainer | The combat plan stops after phase 2 until someone plays the rectangle prototype and says whether it is fun. Nobody has recorded an answer. | Ask: run `go run ./cmd/combat-proto`, play for five minutes, then write "kept playing" or "wanted to stop" in a new decision file under `docs/decisions/` | `ls docs/decisions` lists a file whose name contains `combat-playtest` |
