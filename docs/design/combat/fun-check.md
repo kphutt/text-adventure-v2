@@ -28,14 +28,7 @@ So its fights are probably shorter than a person's. It ignores enemy attacks, so
 
 ## Planned next
 
-These need an enemy that attacks. "Our choice" marks a number with no outside source.
-
-| Measure | Target | Where the target comes from |
-|---|---|---|
-| More than one tactic wins: aggressive, balanced and patient players from the same starts | No tactic is best in more than half the starts; a tie is a miss | Our choice |
-| How close fights are: three in a row, carrying HP over | Loses 0.5 to 1.5 HP a fight; survives all three 60 to 95% of the time | 1.5 HP: `brainstorm.md`. The rest: our choice |
-| Skill changes the result: beginner against expert | Expert keeps more HP in over half the starts; beginner survives three fights under 90% of the time | Our choice |
-| Dead time: longest stretch with no swing, hit or wind-up | 3 s or less | Our choice |
+The other measures need an enemy that attacks. They and their targets are listed once, in the project's notes file. Passing the two measures above is not enough: an enemy that stands still with 40 HP passes both.
 
 ## Two rules
 

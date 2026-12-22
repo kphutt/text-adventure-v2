@@ -80,17 +80,23 @@ func play(t Trial, f Fight) Fight {
 	return f
 }
 
-// Response presses move, jump and attack while the player stands free, and times the slowest one
-// from the press to the first tick that shows it.
-func Response(t Trial) Measure {
-	worst := 0
+// Press is one key and how many ticks went by until the player reacted to it.
+type Press struct {
+	Key   string
+	Ticks int
+}
+
+// Presses tries move, jump and attack, each while the player stands free.
+func Presses(t Trial) []Press {
+	var presses []Press
 	for _, c := range []struct {
+		key   string
 		press engine.InputState
 		shown func(before, after engine.Player) bool
 	}{
-		{engine.InputState{Right: true}, func(b, a engine.Player) bool { return a.Pos.X != b.Pos.X }},
-		{engine.InputState{JumpPress: true}, func(b, a engine.Player) bool { return a.Pos.Y < b.Pos.Y }},
-		{engine.InputState{Attack: true}, func(b, a engine.Player) bool { return a.State == engine.StateAttack }},
+		{"move", engine.InputState{Right: true}, func(b, a engine.Player) bool { return a.Pos.X != b.Pos.X }},
+		{"jump", engine.InputState{JumpPress: true}, func(b, a engine.Player) bool { return a.Pos.Y < b.Pos.Y }},
+		{"attack", engine.InputState{Attack: true}, func(b, a engine.Player) bool { return a.State == engine.StateAttack }},
 	} {
 		e := engine.NewEngine()
 		for range engine.TickRate { // land first
@@ -100,7 +106,16 @@ func Response(t Trial) Measure {
 		for e.Tick(keys.next(c.press)); !c.shown(before, e.Player) && ticks < engine.TickRate; ticks++ {
 			e.Tick(keys.next(engine.InputState{}))
 		}
-		worst = max(worst, ticks)
+		presses = append(presses, Press{c.key, ticks})
+	}
+	return presses
+}
+
+// Response takes the slowest press.
+func Response(presses []Press) Measure {
+	worst := 0
+	for _, p := range presses {
+		worst = max(worst, p.Ticks)
 	}
 	ms := worst * 1000 / engine.TickRate
 	return Measure{"press to response", fmt.Sprintf("%d ms", ms), "100 ms or less", ms <= 100}
@@ -119,7 +134,8 @@ func FightLength(fights []Fight) Measure {
 		}
 	}
 	slices.Sort(ticks)
-	s := float64(ticks[len(ticks)/2]) / engine.TickRate
+	middle := float64(ticks[(len(ticks)-1)/2]+ticks[len(ticks)/2]) / 2 // an even count has two middles
+	s := middle / engine.TickRate
 	value := fmt.Sprintf("%.1f s (median; won %d of %d, fell out of the arena in %d)", s, won, len(fights), left)
 	return Measure{"fight length", value, "30 to 90 s", s >= 30 && s <= 90}
 }
