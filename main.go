@@ -91,7 +91,9 @@ func (m model) Init() tea.Cmd {
 	return nil
 }
 
-func (m *model) handleCommand(command string) {
+// handleCommand runs a command. It returns tea.Quit if the player quit, and nil otherwise: a win
+// stays open so the player can read the win box.
+func (m *model) handleCommand(command string) tea.Cmd {
 	scoreBefore := m.game.Score()
 	roomBefore := m.game.Player.Location.Name
 
@@ -112,12 +114,17 @@ func (m *model) handleCommand(command string) {
 	if response != "" {
 		m.messages = append(m.messages, response)
 	}
-	if shouldExit {
+	if m.game.IsWon {
 		m.won = true
 		if *debugMode {
 			log.Printf("[WIN] Player won in %d turns with score %d", m.game.Turns, m.game.Score())
 		}
+		return nil
 	}
+	if shouldExit {
+		return tea.Quit
+	}
+	return nil
 }
 
 func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
@@ -132,12 +139,12 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m, tea.Quit
 
 		case "enter":
-			command := m.textInput.Value()
-			if command != "" {
-				m.handleCommand(command)
+			var cmd tea.Cmd
+			if command := m.textInput.Value(); command != "" {
+				cmd = m.handleCommand(command)
 				m.textInput.Reset()
 			}
-			return m, nil
+			return m, cmd
 
 		default:
 			// Instant commands when input is empty
@@ -145,8 +152,8 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				key := msg.String()
 				switch key {
 				case "w", "a", "s", "d", "e", "i", "u", "h", "q":
-					m.handleCommand(key)
-					return m, nil
+					cmd := m.handleCommand(key)
+					return m, cmd
 				}
 			}
 		}
