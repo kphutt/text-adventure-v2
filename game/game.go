@@ -78,6 +78,8 @@ func (g *Game) HandleCommand(command string) (string, bool) {
 		} else {
 			msg, success = "There is nothing to take.", false
 		}
+	case "talk":
+		msg, success = g.Talk(noun)
 	case "drop":
 		msg, success = g.Drop(noun)
 	case "unlock", "u":
@@ -108,6 +110,9 @@ func (g *Game) Look() string {
 		for _, item := range g.Player.Location.Items {
 			fmt.Fprintf(&b, "- %s\n", item.Name)
 		}
+	}
+	if npc := g.Player.Location.NPC; npc != nil {
+		b.WriteString(npc.Intro + " Type talk to speak.\n")
 	}
 	b.WriteString("Exits:\n")
 	dirs := make([]string, 0, len(g.Player.Location.Exits))

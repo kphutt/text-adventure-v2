@@ -28,6 +28,7 @@ A simple, terminal-based text adventure game written in Go, now featuring proced
 3.  **Typed Commands (Enter key needed):**
     *   `go [direction]`: Move in a specific direction (e.g., `go north`).
     *   `take [item name]`: Pick up a specific item from the room.
+    *   `talk`: Speak to the character in the room. Each time you ask, they give another clue.
     *   `drop [item name]`: Drop an item from your inventory.
     *   `help`: Display the list of available commands.
     *   `quit`: Quit the game.

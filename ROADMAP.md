@@ -12,7 +12,7 @@ This list focuses on adding new gameplay mechanics and content to make the game 
     *   **Size**: Extra Small
     *   **Goal**: Allow items to be `use`d for more than just unlocking doors (e.g., `use torch` in a dark room). This adds a new layer of problem-solving.
 
-2.  **Simple, Static NPCs**
+2.  ~~**Simple, Static NPCs**~~ ✅
     *   **Size**: Small
     *   **Goal**: Add characters to the world who can be `talk`ed to. This makes the world feel more alive and allows for delivering clues and story.
 
